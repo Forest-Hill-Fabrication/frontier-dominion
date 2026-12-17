@@ -1,0 +1,21 @@
+# ---------- merge armor into the skinned body, bake AO, write colors
+for p in PIECES: print('piece', p.name, len(p.data.polygons))
+BODY = join([BODY] + PIECES, 'Body')
+dm = BODY.modifiers.new('dec', 'DECIMATE'); dm.ratio = DEC
+activate(BODY); bpy.ops.object.modifier_move_to_index(modifier='dec', index=0); bpy.ops.object.modifier_apply(modifier='dec')
+ARM.data.pose_position = 'REST'
+bake_ao([BODY], samples=SAMPLES)
+ARM.data.pose_position = 'POSE'
+me = BODY.data; col = me.color_attributes['Col']
+pbr = me.attributes.new('_PBR', 'FLOAT_VECTOR', 'POINT'); armf = me.attributes.new('_ARM', 'FLOAT', 'POINT')
+for poly in me.polygons:
+    m = me.materials[poly.material_index]; k = m.get('pal', 'suit'); c, rr, mm, ee = PAL[k]; base = srgb(c)
+    for li in poly.vertices:
+        ao = 0.3 + 0.7 * col.data[li].color[0]
+        col.data[li].color = (base[0] * ao, base[1] * ao, base[2] * ao, 1)
+        pbr.data[li].vector = (rr, mm, ee); armf.data[li].value = 1.0 if k == 'armor' else 0.0
+me.materials.clear(); me.materials.append(mat('unit', (1, 1, 1), 0.5, 0))
+if ARM.animation_data: ARM.animation_data.action = None
+bpy.ops.object.select_all(action='DESELECT')
+export_glb(OUT, [BODY, ARM] + GRIPS, export_skins=True, export_animations=ANIMS, export_animation_mode='ACTIONS', export_anim_single_armature=True, export_def_bones=False, export_force_sampling=True)
+print('WROTE', OUT, len(me.polygons), 'faces', [a.name for a in bpy.data.actions])

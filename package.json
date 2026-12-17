@@ -1,0 +1,16 @@
+{
+  "name": "frontier-dominion",
+  "productName": "Frontier Dominion",
+  "version": "1.0.0",
+  "description": "DnA Industries: Frontier Dominion",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-packager . \"Frontier Dominion\" --platform=win32 --arch=x64 --icon=icon.ico --out=dist --overwrite --ignore=^/tools --ignore=^/dist --ignore=^/\\.github"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "@electron/packager": "^20.0.0"
+  }
+}

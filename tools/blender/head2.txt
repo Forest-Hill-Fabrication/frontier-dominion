@@ -1,0 +1,25 @@
+import sys, math, bpy, bmesh
+sys.path.insert(0, '/home/user/blend')
+from lib import *
+from mathutils import Vector, Matrix, Euler
+
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+KIND = args[0] if args else 'rifle'
+ARMOR = args[1] if len(args) > 1 else 'white'
+OUT = args[2] if len(args) > 2 else f'/home/user/blend/out/tr_{KIND}.glb'
+SAMPLES = int(args[3]) if len(args) > 3 else 64
+ANIMS = (args[4] == 'anims') if len(args) > 4 else False
+RIVAL = ARMOR == 'rival'
+DEC = float(args[5]) if len(args) > 5 else 0.3
+reset()
+PAL = {
+  'armor': ({'white': '#e2e0da', 'green': '#3f7a45', 'rival': '#6a6e78'}[ARMOR], 0.2, 0.0, 0),
+  'suit': ('#5a4632' if KIND == 'colonist' else '#25603a' if KIND == 'command' else '#16181d' if not RIVAL else '#2a2a2e', 0.75, 0.0, 0), 'glove': ('#0d0e11', 0.45, 0.0, 0), 'belt': ('#111216', 0.5, 0.1, 0),
+  'gold': ('#c99a3a', 0.3, 1.0, 0), 'visor': ('#040506', 0.06, 0.3, 0), 'gun': ('#20263a', 0.42, 0.35, 0),
+  'gundk': ('#0c0e14', 0.5, 0.3, 0), 'cell': ('#3a8cff', 0.3, 0.0, 3.0), 'red': ('#b8231e', 0.5, 0.0, 0),
+  'pack': ('#2a2f3c', 0.6, 0.2, 0), 'olive': ('#4a5236', 0.8, 0.0, 0), 'metal': ('#8a9098', 0.35, 0.9, 0),
+  'skin': ('#c08c6c', 0.6, 0.0, 0), 'inner': ('#08090b', 0.9, 0.0, 0), 'rvisor': ('#ff3a1a', 0.3, 0.0, 4.0),
+  'wood': ('#6a4a2a', 0.7, 0.0, 0), 'hat': ('#4a3a26', 0.9, 0.0, 0), 'uniform': ('#25603a', 0.7, 0.0, 0), 'cap': ('#2a7340', 0.6, 0.0, 0),
+}
+def M(k): c, r, m, e = PAL[k]; mm = mat(k, srgb(c), r, m); mm['pal'] = k; return mm
+def tag(ob, k): return setmat(ob, M(k))
