@@ -27,6 +27,6 @@ npm install
 npm start
 ```
 
-`npm run package:win` builds the Windows app into `dist/`. Pushing a tag like `v1.0.1` (or running the "Build Windows release" action) makes GitHub build it; tags also publish a release.
+`npm run package:win` builds the Windows app into `dist/`. To publish a new Windows release, open the Actions tab, pick "Build Windows release" and click "Run workflow" (pushing a tag like `v1.0.1` works too).
 
 `tools/blender/` holds the Blender scripts that generate the 3D models in `js/models/units.js`.
